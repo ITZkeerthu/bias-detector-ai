@@ -2,7 +2,7 @@
 
 > **Eliminate Bias. Trust Every Decision.**
 
-AI Bias Firewall is a proactive governance and mediation layer built to mitigate **algorithmic bias in Generative AI systems**. Rather than attempting to retrain or alter foundation models directly, this project secures the *interaction layer* between users and Large Language Models (LLMs), auditing both prompts and responses in real time for fairness, neutrality, and accountability. :contentReference[oaicite:0]{index=0}
+AI Bias Firewall is a proactive governance and mediation layer built to mitigate **algorithmic bias in Generative AI systems**. Rather than attempting to retrain or alter foundation models directly, this project secures the *interaction layer* between users and Large Language Models (LLMs), auditing both prompts and responses in real time for fairness, neutrality, and accountability.
 
 ---
 
