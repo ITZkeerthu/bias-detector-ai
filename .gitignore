@@ -27,3 +27,6 @@ yarn-debug.log*
 yarn-error.log*
 logs/
 *.log
+
+# Local code-indexer cache (SQLite + WAL files)
+.kluster/
