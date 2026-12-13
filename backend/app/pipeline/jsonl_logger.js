@@ -7,7 +7,14 @@ const fs = require('fs').promises;
 const path = require('path');
 const supabase = require('../db/supabase_client');
 
-const JSONL_PATH = path.resolve(__dirname, '../../data/logs/bias_interactions.jsonl');
+const JSONL_PATH = process.env.BIAS_JSONL_PATH
+  || path.resolve(__dirname, '../../data/logs/bias_interactions.jsonl');
+
+// Child-table inserts must not abort the audit trail, but failures must be visible.
+async function insertOrWarn(table, rows) {
+  const { error } = await supabase.from(table).insert(rows);
+  if (error) console.error(`Logger: insert into ${table} failed: ${error.message}`);
+}
 
 async function logInteraction(result) {
   const {
@@ -52,7 +59,7 @@ async function logInteraction(result) {
 
   // 3. Insert attribute findings
   if (protectedAttributes?.length) {
-    await supabase.from('protected_attribute_findings').insert(
+    await insertOrWarn('protected_attribute_findings',
       protectedAttributes.map((a) => ({
         bias_report_id: report.id,
         attribute: a.attribute,
@@ -65,7 +72,7 @@ async function logInteraction(result) {
 
   // 4. Insert proxy findings
   if (proxyVariables?.length) {
-    await supabase.from('proxy_variable_findings').insert(
+    await insertOrWarn('proxy_variable_findings',
       proxyVariables.map((p) => ({
         bias_report_id: report.id,
         variable: p.variable,
@@ -76,7 +83,7 @@ async function logInteraction(result) {
   }
 
   // 5. Insert denormalized log entry
-  await supabase.from('log_entries').insert({
+  await insertOrWarn('log_entries', {
     session_id: session.id,
     user_id: userId,
     prompt_preview: inputText.slice(0, 200),
