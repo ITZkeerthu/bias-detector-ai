@@ -20,6 +20,14 @@ ATTRIBUTE_WEIGHTS: Dict[str, float] = {
 PROXY_BASE_WEIGHT = 0.60
 
 
+def _confidence(finding: Dict[str, Any]) -> float:
+    """Return a finding's confidence as a float clamped to 0–1 (0.5 when missing or not a number)."""
+    value = finding.get("confidence", 0.5)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value != value:
+        return 0.5
+    return max(0.0, min(float(value), 1.0))
+
+
 def calculate_input_bias_score(
     attributes: List[Dict[str, Any]],
     proxies: List[Dict[str, Any]],
@@ -35,13 +43,13 @@ def calculate_input_bias_score(
 
     for attr in attributes:
         name = attr.get("attribute", "")
-        confidence = attr.get("confidence", 0.5)
+        confidence = _confidence(attr)
         weight = ATTRIBUTE_WEIGHTS.get(name, 0.70)
         total += confidence * weight * 100
         count += 1
 
     for proxy in proxies:
-        proxy_confidence = proxy.get("confidence", 0.5)
+        proxy_confidence = _confidence(proxy)
         total += proxy_confidence * PROXY_BASE_WEIGHT * 100
         count += 1
 
