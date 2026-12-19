@@ -317,6 +317,13 @@ Runs at:
 http://localhost:5001
 ```
 
+By default only `http://localhost:3000` may call the detector from a browser. To allow other
+origins, set a comma-separated list before starting it:
+
+```bash
+CORS_ORIGINS=https://app.example.com,http://localhost:3000 python detector.py
+```
+
 ---
 
 ## 4. Start Frontend
