@@ -6,7 +6,8 @@ FastAPI server listening on :5001
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from typing import Optional
+import os
+from typing import List, Optional
 
 from attribute_extractor import extract_attributes
 from proxy_detector import detect_proxies
@@ -14,9 +15,15 @@ from bias_scorer import calculate_input_bias_score
 
 app = FastAPI(title="Bias Detector", version="1.0.0")
 
+def cors_origins() -> List[str]:
+    """Allowed browser origins from the comma-separated CORS_ORIGINS env var (default: local dev frontend)."""
+    raw = os.getenv("CORS_ORIGINS", "http://localhost:3000")
+    return [o.strip() for o in raw.split(",") if o.strip()]
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=cors_origins(),
     allow_methods=["POST", "GET"],
     allow_headers=["*"],
 )

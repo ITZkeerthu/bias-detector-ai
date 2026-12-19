@@ -67,3 +67,13 @@ def test_analyze_rejects_empty_text(text):
 
 def test_analyze_rejects_oversized_text():
     assert client.post("/analyze", json={"text": "a" * 50_001}).status_code == 422
+
+
+def test_cors_origins_default_and_env_override(monkeypatch):
+    from detector import cors_origins
+
+    monkeypatch.delenv("CORS_ORIGINS", raising=False)
+    assert cors_origins() == ["http://localhost:3000"]
+
+    monkeypatch.setenv("CORS_ORIGINS", " https://a.example , ,https://b.example ")
+    assert cors_origins() == ["https://a.example", "https://b.example"]
