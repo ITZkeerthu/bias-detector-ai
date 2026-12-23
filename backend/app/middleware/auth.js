@@ -18,19 +18,27 @@ async function requireAuth(req, res, next) {
   }
 
   const token = authHeader.slice(7);
-  const { data: { user }, error } = await anonClient.auth.getUser(token);
+  let user;
+  let profile;
+  try {
+    const result = await anonClient.auth.getUser(token);
+    if (result.error || !result.data || !result.data.user) {
+      return res.status(401).json({ error: 'Invalid or expired token', code: 'UNAUTHORIZED' });
+    }
+    user = result.data.user;
 
-  if (error || !user) {
-    return res.status(401).json({ error: 'Invalid or expired token', code: 'UNAUTHORIZED' });
+    // Fetch application role from users table
+    const supabase = require('../db/supabase_client');
+    ({ data: profile } = await supabase
+      .from('users')
+      .select('role, is_active')
+      .eq('id', user.id)
+      .single());
+  } catch (err) {
+    // Express 4 does not catch rejected promises: answer instead of hanging the request.
+    console.error('Auth check failed:', err.message);
+    return res.status(503).json({ error: 'Authentication service unavailable', code: 'AUTH_UNAVAILABLE' });
   }
-
-  // Fetch application role from users table
-  const supabase = require('../db/supabase_client');
-  const { data: profile } = await supabase
-    .from('users')
-    .select('role, is_active')
-    .eq('id', user.id)
-    .single();
 
   if (profile && !profile.is_active) {
     return res.status(403).json({ error: 'Account disabled', code: 'FORBIDDEN' });
